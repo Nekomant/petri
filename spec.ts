@@ -67,3 +67,35 @@ test('threshold_late', () => {
   assert.throws(() => starts(0, 60, 61, 15, 0, [[10, 20], [70, 70]], 90), RangeError)
   assert.throws(() => starts(0, 60, 61, 15, 0, [[20, 10]], 90), RangeError)
 })
+
+test('latest_exact', () => {
+  assert.deepEqual(starts(0, 60, 15, 15, 0, [], 15, 30), [15, 30])
+  assert.deepEqual(starts(0, 60, 15, 15, 0, [], 30, 30), [30])
+  assert.deepEqual(starts(0, 60, 15, 15, 0, [], undefined, 0), [0])
+  assert.deepEqual(starts(0, 60, 15, 15, 0, [], 30, 90), [30, 45])
+  assert.deepEqual(starts(0, 60, 15, 15, 0, []), [0, 15, 30, 45])
+})
+
+test('latest_grid', () => {
+  assert.deepEqual(starts(7, 109, 10, 10, 0, [], 18, 69), [27, 37, 47, 57, 67])
+  const busy = [[40, 54]] as const
+  const original = busy.map(([a, b]) => [a, b])
+  assert.deepEqual(starts(7, 109, 10, 10, 5, busy, 18, 69), [67])
+  assert.deepEqual(starts(7, 109, 10, 10, 5, [[42, 52]], 18, 69), [27, 57, 67])
+  assert.deepEqual(starts(7, 109, 10, 10, 0, [], 18, 26), [])
+  assert.deepEqual(busy, original)
+})
+
+test('latest_empty', () => {
+  assert.deepEqual(starts(0, 60, 15, 15, 0, [], 30, 15), [])
+  assert.deepEqual(starts(7, 69, 10, 10, 0, [], -10, 6), [])
+  assert.throws(() => starts(60, 60, 10, 15, 0, [], 30, 15), RangeError)
+  assert.throws(() => starts(61, 60, 10, 15, 0, [], 30, 15), RangeError)
+  assert.throws(() => starts(0, 60, 0, 15, 0, [], 30, 15), RangeError)
+  assert.throws(() => starts(0, 60, -1, 15, 0, [], 30, 15), RangeError)
+  assert.throws(() => starts(0, 60, 15, 0, 0, [], 30, 15), RangeError)
+  assert.throws(() => starts(0, 60, 15, -1, 0, [], 30, 15), RangeError)
+  assert.throws(() => starts(0, 60, 15, 15, -1, [], 30, 15), RangeError)
+  assert.throws(() => starts(0, 60, 15, 15, 0, [[10, 20], [70, 70]], 30, 15), RangeError)
+  assert.throws(() => starts(0, 60, 15, 15, 0, [[20, 10]], -10, -1), RangeError)
+})
