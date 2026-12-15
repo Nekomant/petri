@@ -4,7 +4,7 @@ export function starts(open: number, close: number, duration: number, step: numb
                        limit?: number, skip: number = 0): number[] {
   if (![open, close, duration, step, gap, notBefore, notAfter].every(Number.isFinite) ||
       open >= close || duration <= 0 || step <= 0 || gap < 0 ||
-      busy.some(([a, b]) => a >= b) ||
+      busy.some(([a, b]) => !Number.isFinite(a) || !Number.isFinite(b) || a >= b) ||
       (limit !== undefined && (!Number.isSafeInteger(limit) || limit < 0)) ||
       !Number.isSafeInteger(skip) || skip < 0) {
     throw new RangeError('Invalid scheduling parameters')
