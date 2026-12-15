@@ -158,3 +158,10 @@ test('finite_search', () => {
     }
   }
 })
+
+test('finite_busy', () => {
+  for (const value of [NaN, Infinity, -Infinity]) {
+    assert.throws(() => starts(0, 60, 15, 15, 0, [[10, 20], [value, 40]], 0, 60, 0), RangeError)
+    assert.throws(() => starts(0, 60, 15, 15, 0, [[10, 20], [30, value]], 0, 60, 0), RangeError)
+  }
+})
