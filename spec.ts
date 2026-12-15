@@ -99,3 +99,37 @@ test('latest_empty', () => {
   assert.throws(() => starts(0, 60, 15, 15, 0, [[10, 20], [70, 70]], 30, 15), RangeError)
   assert.throws(() => starts(0, 60, 15, 15, 0, [[20, 10]], -10, -1), RangeError)
 })
+
+test('limit_free', () => {
+  const busy = [[42, 52]] as const
+  const original = busy.map(([a, b]) => [a, b])
+  assert.deepEqual(starts(7, 109, 10, 10, 5, busy, 18, 69, 2), [27, 57])
+  assert.deepEqual(starts(7, 109, 10, 10, 5, busy, 28, 89, 1), [57])
+  assert.deepEqual(starts(7, 109, 10, 10, 5, busy, 18, 69, 5), [27, 57, 67])
+  assert.deepEqual(starts(0, 60, 15, 15, 0, [], undefined, undefined, 2), [0, 15])
+  assert.deepEqual(starts(0, 60, 15, 15, 0, [], 0, 60, Number.MAX_SAFE_INTEGER), [0, 15, 30, 45])
+  assert.deepEqual(starts(0, 60, 15, 15, 0, [], 0, 60, undefined), [0, 15, 30, 45])
+  assert.deepEqual(starts(0, 60, 15, 15, 0, [[0, 60]], 0, 60, 1), [])
+  assert.deepEqual(busy, original)
+})
+
+test('limit_zero', () => {
+  assert.deepEqual(starts(0, 60, 15, 15, 0, [], 0, 60, 0), [])
+  assert.deepEqual(starts(7, 109, 10, 10, 5, [[42, 52]], 18, 69, 0), [])
+  assert.throws(() => starts(60, 60, 10, 15, 0, [], 0, 60, 0), RangeError)
+  assert.throws(() => starts(61, 60, 10, 15, 0, [], 0, 60, 0), RangeError)
+  assert.throws(() => starts(0, 60, 0, 15, 0, [], 0, 60, 0), RangeError)
+  assert.throws(() => starts(0, 60, -1, 15, 0, [], 0, 60, 0), RangeError)
+  assert.throws(() => starts(0, 60, 15, 0, 0, [], 0, 60, 0), RangeError)
+  assert.throws(() => starts(0, 60, 15, -1, 0, [], 0, 60, 0), RangeError)
+  assert.throws(() => starts(0, 60, 15, 15, -1, [], 0, 60, 0), RangeError)
+  assert.throws(() => starts(0, 60, 15, 15, 0, [[10, 20], [70, 70]], 0, 60, 0), RangeError)
+  assert.throws(() => starts(0, 60, 15, 15, 0, [[20, 10]], 30, 15, 0), RangeError)
+})
+
+test('limit_invalid', () => {
+  for (const limit of [-1, 0.5, 1.5, NaN, Infinity, -Infinity, Number.MAX_SAFE_INTEGER + 1]) {
+    assert.throws(() => starts(0, 60, 15, 15, 0, [], 0, 60, limit), RangeError)
+    assert.throws(() => starts(0, 60, 15, 15, 0, [], 30, 15, limit), RangeError)
+  }
+})
