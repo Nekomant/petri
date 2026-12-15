@@ -148,3 +148,13 @@ test('skip_invalid', () => {
     assert.throws(() => starts(0, 60, 15, 15, 0, [], 0, 60, undefined, skip), RangeError)
   }
 })
+
+test('finite_search', () => {
+  for (const index of [0, 1, 2, 3, 4, 6, 7] as const) {
+    for (const value of [NaN, Infinity, -Infinity]) {
+      const args: Parameters<typeof starts> = [0, 60, 15, 15, 0, [], 0, 60, 0]
+      args[index] = value
+      assert.throws(() => starts(...args), RangeError)
+    }
+  }
+})

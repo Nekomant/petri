@@ -2,7 +2,8 @@ export function starts(open: number, close: number, duration: number, step: numb
                        gap: number, busy: readonly (readonly [number, number])[],
                        notBefore: number = open, notAfter: number = close,
                        limit?: number, skip: number = 0): number[] {
-  if (open >= close || duration <= 0 || step <= 0 || gap < 0 ||
+  if (![open, close, duration, step, gap, notBefore, notAfter].every(Number.isFinite) ||
+      open >= close || duration <= 0 || step <= 0 || gap < 0 ||
       busy.some(([a, b]) => a >= b) ||
       (limit !== undefined && (!Number.isSafeInteger(limit) || limit < 0)) ||
       !Number.isSafeInteger(skip) || skip < 0) {
