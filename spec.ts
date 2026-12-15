@@ -133,3 +133,18 @@ test('limit_invalid', () => {
     assert.throws(() => starts(0, 60, 15, 15, 0, [], 30, 15, limit), RangeError)
   }
 })
+
+test('skip_free', () => {
+  const busy = [[42, 52]] as const
+  assert.deepEqual(starts(7, 109, 10, 10, 5, busy, 18, 89, 2, 2), [67, 77])
+  assert.deepEqual(starts(7, 109, 10, 10, 5, busy, 18, 69, undefined, 1), [57, 67])
+  assert.deepEqual(starts(7, 109, 10, 10, 5, busy, 18, 69, 2, 3), [])
+  assert.deepEqual(starts(7, 109, 10, 10, 5, busy, 18, 69, 1, Number.MAX_SAFE_INTEGER), [])
+})
+
+test('skip_invalid', () => {
+  for (const skip of [-1, 0.5, 1.5, NaN, Infinity, -Infinity, Number.MAX_SAFE_INTEGER + 1]) {
+    assert.throws(() => starts(0, 60, 15, 15, 0, [], 0, 60, 0, skip), RangeError)
+    assert.throws(() => starts(0, 60, 15, 15, 0, [], 0, 60, undefined, skip), RangeError)
+  }
+})
